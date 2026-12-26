@@ -14,7 +14,8 @@ This page answers: why the workshop is ready half a minute after the download al
 
 The first start of OpenClaw takes minutes on the emulated CPU. The download therefore holds a
 suspended Linux: the build starts the workshop, asks Elf and Grinch some questions twice, Santa's show
-included, which also makes Grinch's container, empties both chats and suspends everything with unkernel's own Suspend. The build stops at a wrong answer. On your
+included, which also makes Grinch's container, empties both chats and suspends everything with unkernel's own Suspend. The build stops at a wrong answer,
+or when Linux reports a failure. On your
 first visit the page puts the disk of that Linux into the browser's storage, and unkernel resumes
 it from the server's file.
 
