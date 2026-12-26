@@ -133,6 +133,9 @@ A PC that is very busy with other work can take more than twice as long.
   Node makes 128 random IDs in advance and keeps them in OpenClaw's memory. So OpenClaw gave out the same IDs on every
   visit. Whoever closed the tab and came back had chats that already used them, and Grinch's answer ended with "Couldn't
   finish this reply". OpenClaw now starts with `new-ids.mjs`, which tells Node to make each ID when it is needed.
+  That alone was not enough: OpenClaw stores its chats in worker threads, which it starts without Node's arguments, and so
+  without that file. A question sometimes got the ID of an older one, OpenClaw took it for that one, and it was never
+  answered. `new-ids.mjs` now hands itself on to every thread.
 - **Test on the processor that will be used.** With Santa and password lessons at 70%, a
   model trained and run on the CPU got all 12 letters right. Trained and run on a graphics card, it
   got none.
