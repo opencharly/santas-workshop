@@ -2,7 +2,7 @@
 // and numbers in reserve. The sleeping machine holds a running OpenClaw, so every visit woke up with the same generator and the
 // same reserve, and got the same IDs again. The chats kept in the browser had already used them: OpenClaw then refused its own
 // new messages, or took a new question for the old one with that ID and never answered it. Linux gets new randomness from the
-// browser whenever it wakes up, so every value comes from Linux here.
+// browser whenever it wakes up, so the IDs, bytes and whole numbers come from Linux here.
 // OpenClaw starts its worker threads, which store the chats, with an empty list of Node's arguments, and so without this file:
 // it hands itself on to them.
 import crypto from "node:crypto";

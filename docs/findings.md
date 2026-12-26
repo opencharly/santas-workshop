@@ -134,8 +134,8 @@ A PC that is very busy with other work can take more than twice as long.
   of its own (OpenSSL's), which asks Linux for something new only after an hour. Both are part of the sleeping machine, so OpenClaw
   gave out the same IDs on every visit. Whoever closed the tab and came back had chats that already used them: Grinch's answer
   ended with "Couldn't finish this reply", or OpenClaw took a new question for the old one with that ID and never answered it.
-  OpenClaw now starts with `new-ids.mjs`, which takes every random value directly from Linux. It hands itself on to OpenClaw's
-  worker threads, which store the chats and are started without Node's arguments.
+  OpenClaw now starts with `new-ids.mjs`, which takes random IDs, bytes and whole numbers directly from Linux. It hands itself on
+  to OpenClaw's worker threads, which store the chats and are started without Node's arguments.
 - **A limit in seconds is a guess about somebody else's computer.** Saving the suspended Linux may take unkernel 20 s, which a slow
   disk does not manage. OpenClaw looks for its skills again when its settings change, for at most 2 minutes, which a very
   busy computer does not manage. Both then report a failure although all was well. The workshop gives each of them 10 minutes.
