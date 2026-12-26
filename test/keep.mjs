@@ -58,7 +58,9 @@ try {
 	said = await sleep(); say(/^refused: the text in teach.txt is not saved/.test(said), `Sleep with an unsaved text is ${said}`);
 	await b.send("Input.dispatchKeyEvent", { type: "rawKeyDown", key: "Control", code: "ControlLeft", windowsVirtualKeyCode: 17, modifiers: 2 }); await press("s", "KeyS", 83, 2);
 	await b.send("Input.dispatchKeyEvent", { type: "keyUp", key: "Control", code: "ControlLeft", windowsVirtualKeyCode: 17 });
-	await until("the saved text", 10, async () => (await programs()).includes("teach.txt")); said = await sleep(); say(said.startsWith("asleep"), said); await b.close();
+	await until("the saved text", 10, async () => (await programs()).includes("teach.txt"));
+	// Sleep writes about 2 GB: it must also end well on a disk that needs a minute for it
+	say(true, b.slowDisk(10) ? "the disk writes only 10 MB a second" : "skipped: a slow disk, which needs systemd and Google's Chrome"); const t2 = Date.now(); said = await sleep(); say(said.startsWith("asleep"), `${said}, after ${since(t2)} s`); await b.close();
 	say(true, `after Sleep: ready after ${await visit()} s`);
 	const again = await until("the programs", 30, async () => { const p = await programs(); return p.length === open.length && p; }).catch(programs); say(`${again}` === `${open}`, `the programs are open again: ${again.join(", ")}`); await wait(3000); await shot("after-sleep");
 	say((await claw.messages()).some((m) => m.who === "assistant" && flat(m.text).includes(last)), `with the chat as it was: ${last}`); await keeps("Sleep"); [said, took] = await ask("What is 2 plus 3?"); say(/5|five/i.test(said), `OpenClaw, ${took} s: ${said}`);

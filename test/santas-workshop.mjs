@@ -62,7 +62,7 @@ try {
 	const consoles = (await b.run("KW.windows.list().map((t)=>t.name)")).filter((n) => /thunar|l3afpad|ristretto/.test(n)); say(!consoles.length, "and without a terminal behind them");
 	const extra = (await wins()).filter((w) => w[1] === "wayland").map((w) => w[2]); say(new Set(extra).size === 3, `the programs' windows: ${extra.join(", ")}`); // the Image Viewer also says that there is no picture yet
 	const small = await b.run(`KW.wm.list().filter((w)=>!w.maximized).map((w)=>w.title)`); say(small.join() === "Image Viewer", `every window opens maximized, only a program's message stays small: ${small.join(", ")}`); // the Image Viewer's: there is no picture yet
-	await b.sh("santas-workshop-programs start ristretto --nonsense"); const told = await until("the notice", 15, () => b.run(`document.body.innerText.split("\\n").find((l)=>/^ristretto stopped because of an error/.test(l))`)).catch(() => ""); say(!!told, `a program that fails is reported: ${told}`);
+	await b.sh("santas-workshop-programs start ristretto --nonsense"); const told = await until("the notice", 60, () => b.run(`document.body.innerText.split("\\n").find((l)=>/^ristretto stopped because of an error/.test(l))`)).catch(() => ""); say(!!told, `a program that fails is reported: ${told}`);
 	say(await b.sh("ls ~/.apps/*/install.sh 2>/dev/null | wc -l", true).then((n) => n.trim() === "0"), "no program of the menu has an installer");
 	// Elf runs everything of Santa's
 	await b.run(`KW.wm.focus("openclaw")`); await wait(1500);

@@ -1,6 +1,6 @@
 // A Chrome of its own for the build and the tests: started with an empty
 // profile (or a given one), driven over its debugging port.
-import { spawn } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -25,6 +25,8 @@ export async function chrome(url, { profile, visitor = false, flags = visitor ? 
 	const at = await until("Chrome's debugging port", 20, () => existsSync(port) && readFileSync(port, "utf8").split("\n")[0]);
 	const b = await connect(at);
 	b.close = async () => { await b.send("Browser.close").catch(() => {}); await until("Chrome's end", 15, () => p.exitCode !== null || p.signalCode !== null); if (!profile) rmSync(dir, { recursive: true, force: true }); };
+	/** From now on the disk takes only so many MB a second from this Chrome, as a slow one does. False where systemd cannot do that. */
+	b.slowDisk = (mb) => spawnSync("systemctl", ["--user", "set-property", "--runtime", `app-com.google.Chrome-${p.pid}.scope`, `IOWriteBandwidthMax=${dir} ${mb}M`]).status === 0;
 	await b.send("Emulation.setDeviceMetricsOverride", { width: 1280, height: 720, deviceScaleFactor: 1.5, mobile: false });
 	await b.go(url);
 	return b;
