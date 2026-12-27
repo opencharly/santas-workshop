@@ -17,8 +17,10 @@ const message = (name, value) => { const T = root.lookupType(`m.${name}`), b = T
 const weights = { santa: "s", "santa:latest": "s", rudolph: "s", qwen: "q" }; // rudolph is a copy of santa
 const ollama = createServer((q, r) => { let b = ""; q.on("data", (d) => (b += d)).on("end", () => setTimeout(() => { const w = weights[JSON.parse(b).model.toLowerCase()]; r.writeHead(w ? 200 : 404).end(JSON.stringify(w ? { modelfile: `FROM /blobs/${w}\n` } : { error: "not found" })); }, 5)); }).listen(0, "127.0.0.1");
 await new Promise((r) => ollama.once("listening", r));
-const port = 20000 + Math.floor(Math.random() * 20000), service = spawn(process.execPath, [file, port, tls], { stdio: ["ignore", "pipe", "ignore"], env: { ...process.env, OPENCLAW_MODULES: process.env.OPENCLAW_MODULES ?? "" } });
-let ended = false, bad = 0; service.on("exit", () => (ended = true)); await new Promise((r) => service.stdout.once("data", r));
+const free = createServer().listen(0, "127.0.0.1"); await new Promise((r) => free.once("listening", r)); const { port } = free.address(); await new Promise((r) => free.close(r)); // one that no other program has
+const service = spawn(process.execPath, [file, port, tls], { stdio: ["ignore", "pipe", "pipe"], env: { ...process.env, OPENCLAW_MODULES: process.env.OPENCLAW_MODULES ?? "" } });
+let ended = false, bad = 0, errors = ""; service.stderr.on("data", (d) => (errors = (errors + d).slice(-2000))); service.on("close", () => (ended = true));
+await new Promise((r) => { service.stdout.once("data", r); service.once("close", r); }); if (ended) { console.log(`FAIL the service does not start: ${errors}`); process.exit(1); }
 const say = (ok, what) => { if (!ok) bad = 1; console.log(`${ok ? "ok  " : "FAIL"} ${what}`); };
 
 const value = (v) => (Array.isArray(v) ? { list_value: { values: v.map(value) } } : { string_value: v }), CHAT = "/v1/chat/completions";

@@ -28,6 +28,9 @@ RUN cd /opt/openclaw/node_modules/openclaw/dist/control-ui/assets && sed -Ei 's/
 # After every start the gateway runs a second OpenClaw that looks for plugin updates. Here it would find none,
 # takes 5 minutes of processor time and 300 MB, and has no setting
 RUN cd /opt/openclaw/node_modules/openclaw/dist && sed -i 's/function schedulePluginMaintenance(e){/&return;/' gateway-trial-*.mjs && grep -q 'schedulePluginMaintenance(e){return;' gateway-trial-*.mjs
+# After changed settings, such as the visitor's own that come back, it looks for its skills again. That is a matter of seconds, but a
+# very busy computer needs longer than the two minutes it may take, and the question that waits for it then fails
+RUN cd /opt/openclaw/node_modules/openclaw/dist && sed -i 's/timeoutMs:12e4/timeoutMs:6e5/g' refresh-*.mjs && grep -q 'kind:`scan`.*timeoutMs:6e5' refresh-*.mjs && ! grep -q 'timeoutMs:12e4' refresh-*.mjs
 
 # The workshop: two engines for Ollama, the lessons, Qwen as Ollama's model "qwen", and "santa":
 # The models belong to the user: Ollama renews the date of a file that a new model reuses, which only its owner may do.

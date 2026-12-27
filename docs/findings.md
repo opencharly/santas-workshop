@@ -129,10 +129,16 @@ A PC that is very busy with other work can take more than twice as long.
   of it in the first answer. The workshop therefore uses a newer llama.cpp than Ollama ships, b13710, which can skip the
   optimizer: `GGML_VK_SPIRV_OPT=0`. `GGML_VK_DISABLE_CODEGEN=1` also stops it from writing new shaders that
   join several steps. The first short answer went from 12 s to about 1.5 s.
-- **A machine that every visitor wakes up repeats its random numbers.** Linux itself mixes in something new after it wakes up, but
-  Node makes 128 random IDs in advance and keeps them in OpenClaw's memory. So OpenClaw gave out the same IDs on every
-  visit. Whoever closed the tab and came back had chats that already used them, and Grinch's answer ended with "Couldn't
-  finish this reply". OpenClaw now starts with `new-ids.mjs`, which tells Node to make each ID when it is needed.
+- **A machine that every visitor wakes up repeats its random numbers.** Linux gets new randomness from the browser when it wakes
+  up, but a program that was already running does not notice. Node keeps some random IDs in reserve, and behind them a generator
+  of its own (OpenSSL's), which asks Linux for something new only after an hour. Both are part of the suspended Linux, so OpenClaw
+  gave out the same IDs on every visit. Whoever closed the tab and came back had chats that already used them: Grinch's answer
+  ended with "Couldn't finish this reply", or OpenClaw took a new question for the old one with that ID and never answered it.
+  OpenClaw now starts with `new-ids.mjs`, which takes random IDs, bytes and whole numbers directly from Linux. It hands itself on
+  to OpenClaw's worker threads, which store the chats and are started without Node's arguments.
+- **A limit in seconds is a guess about somebody else's computer.** unkernel allows 20 s for saving the suspended Linux, which is
+  too short for a slow disk. OpenClaw looks for its skills again when its settings change, and allows 2 minutes, which is too
+  short on a very busy computer. Both then report a failure although all was well. The workshop allows 10 minutes for each.
 - **Test on the processor that will be used.** With Santa and password lessons at 70%, a
   model trained and run on the CPU got all 12 letters right. Trained and run on a graphics card, it
   got none.

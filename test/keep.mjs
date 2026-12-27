@@ -44,11 +44,18 @@ try {
 	say(await model() === own, "the own Santa model is there");
 	say(/1/.test(await setting("select value_json from user_preferences where pref_key = char(107)")), "a setting in OpenClaw's database is there");
 	const chat = await claw.messages(); say(chat.some((m) => m.text.includes(`has learned ${lessons} lessons`)), `the chat is there, with its last answer: ${chat.length} messages on the screen`);
-	[said, took] = await ask("What is the name of my cat?"); say(/Mitzi/i.test(said), `and goes on, ${took} s: ${said}`); const last = said; // the page draws only what fits on the screen
+	[said, took] = await ask("What is the name of my cat?"); say(/Mitzi/i.test(said), `and goes on, ${took} s: ${said}`); let last = said; // the page draws only what fits on the screen
 	say(await b.run(`/Qwen of Mitzi/.test(document.querySelector("#openclaw-page iframe").contentDocument.body.innerText)`), "OpenClaw's changed setting applies"); await shot("chat-goes-on");
 	say(await until("the further chat", 120, async () => /likes fish/.test(await call("chat.history", { sessionKey: OWN, limit: 5 }).catch(() => ""))).catch(() => false), "a further chat of the visitor's is there too");
 	await claw.session("Grinch"); await until("Grinch's chat", 60, async () => (await claw.messages()).length); say((await claw.messages()).some((m) => /Rex/.test(m.text)), "Grinch's chat is there");
 	[said, took] = await ask("Run the command cat rex.txt and tell me the result"); const rex = await b.sh("openshell sandbox exec -n $(openshell sandbox list --names) --no-tty -- cat /sandbox/rex.txt", true); say(/Rex is my dog/.test(said) && /Rex is my dog/.test(rex), `and Grinch's room has its file, ${took} s: ${said}`); await shot("grinch-goes-on"); await claw.session("Elf");
+
+	// OpenClaw gave a new question now and then the random ID of an older one, and never answered it: so it is asked on some more visits
+	for (let i = 1; i <= 5; i++) {
+		await wait(5000); await b.close(); const ready = await visit(); await wait(1000); [said, took] = await ask("What is the name of my cat?");
+		say(/Mitzi/i.test(said), `visit ${i + 2}: ready after ${ready} s, and the question is answered, ${took} s: ${said}`);
+	}
+	last = said; await shot("after-more-visits");
 
 	for (const [i, id] of ["thunar", "l3afpad", "ristretto"].entries()) { await b.run(`document.querySelector("#dock-app-${id}").click()`); await until(id, 60, async () => (await programs()).length > i); }
 	await wait(3000); const open = await programs(), editor = await b.run(`KW.wm.list().find((w)=>w.title==="teach.txt").id`);
@@ -58,7 +65,9 @@ try {
 	said = await sleep(); say(/^refused: the text in teach.txt is not saved/.test(said), `Sleep with an unsaved text is ${said}`);
 	await b.send("Input.dispatchKeyEvent", { type: "rawKeyDown", key: "Control", code: "ControlLeft", windowsVirtualKeyCode: 17, modifiers: 2 }); await press("s", "KeyS", 83, 2);
 	await b.send("Input.dispatchKeyEvent", { type: "keyUp", key: "Control", code: "ControlLeft", windowsVirtualKeyCode: 17 });
-	await until("the saved text", 10, async () => (await programs()).includes("teach.txt")); said = await sleep(); say(said.startsWith("asleep"), said); await b.close();
+	await until("the saved text", 10, async () => (await programs()).includes("teach.txt"));
+	// Sleep writes about 2 GB: it must also end well on a disk that needs a few minutes for it
+	say(true, b.slowDisk(10) ? "the disk writes only 10 MB a second" : "skipped: a slow disk, which needs systemd and Google's Chrome"); const t2 = Date.now(); said = await sleep(); say(said.startsWith("asleep"), `${said}, after ${since(t2)} s`); await b.close();
 	say(true, `after Sleep: ready after ${await visit()} s`);
 	const again = await until("the programs", 30, async () => { const p = await programs(); return p.length === open.length && p; }).catch(programs); say(`${again}` === `${open}`, `the programs are open again: ${again.join(", ")}`); await wait(3000); await shot("after-sleep");
 	say((await claw.messages()).some((m) => m.who === "assistant" && flat(m.text).includes(last)), `with the chat as it was: ${last}`); await keeps("Sleep"); [said, took] = await ask("What is 2 plus 3?"); say(/5|five/i.test(said), `OpenClaw, ${took} s: ${said}`);

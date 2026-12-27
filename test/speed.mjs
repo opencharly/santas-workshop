@@ -32,7 +32,7 @@ let line = 0, parts = 0, dead = 0; const BAD = !!process.env.BREAK;
 const send = async (one, from, to) => { // everything goes over the one line
 	for await (const c of from) {
 		one.bytes += c.length; if (to.destroyed) return;
-		if (rate) { line = Math.max(line, Date.now()) + (c.length / rate) * 1000; if (line - Date.now() > 5) await wait(line - Date.now()); }
+		if (rate) { line = Math.max(line, Date.now()) + (c.length / rate) * 1000; const pause = line - Date.now(); if (pause > 5) await wait(pause); }
 		if (one.cut && one.bytes > one.cut) { say(`the connection of ${one.path} breaks after ${one.bytes} bytes`); return to.destroy(); }
 		if (one.silent && one.bytes > one.silent) { say(`${one.path}, part ${one.part}, falls silent`); from.destroy?.(); return; }
 		if (!to.write(c)) await new Promise((go) => { const on = () => { to.off("drain", on).off("close", on); go(); }; to.on("drain", on).on("close", on); });

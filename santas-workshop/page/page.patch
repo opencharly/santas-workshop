@@ -195,7 +195,7 @@ index 5c77216..a2da1c6 100644
   * What a load does with a saved session it can resume as it is (its CPU
   * count, kernel, image and devices; boot.ts offerResume()): "resume" after
 diff --git i/web/src/boot.ts w/web/src/boot.ts
-index 2adbaef..3b22cc3 100644
+index 2adbaef..25d7d20 100644
 --- i/web/src/boot.ts
 +++ w/web/src/boot.ts
 @@ -28,8 +28,8 @@
@@ -247,6 +247,15 @@ index 2adbaef..3b22cc3 100644
  	/** The size of the session the last Suspend saved (the Resume card says it). */
  	let suspendedBytes = 0;
  	/**
+@@ -1086,7 +1086,7 @@ export function start(): void {
+ 	 * snapshot point (awake time: a page frozen in the background does not
+ 	 * use it up); past it the machine runs on and the write is aborted.
+ 	 */
+-	const SUSPEND_COMMIT_MS = 20000;
++	const SUSPEND_COMMIT_MS = 600_000; // the workshop writes about 2 GB, which takes minutes on a slow disk
+ 	/**
+ 	 * A suspend in the background that holds the machine (snapshot({ commit,
+ 	 * hold })): its session is saved (`saved`: SessionMeta.saved) and the
 @@ -1108,14 +1108,14 @@ export function start(): void {
  	 * browser kills meanwhile resumes it on its next load. Asked for while
  	 * held, Suspend turns the hold into the stop.
@@ -811,9 +820,20 @@ index 9014e87..13d6d46 100644
  export async function clearSession(saved?: number): Promise<void> {
  	if (typeof indexedDB === "undefined") return;
 diff --git i/web/src/ui.ts w/web/src/ui.ts
-index a979f2d..e6eb879 100644
+index a979f2d..8fa556d 100644
 --- i/web/src/ui.ts
 +++ w/web/src/ui.ts
+@@ -60,8 +60,8 @@ function reloadToResume(auto: boolean): void {
+ 	location.reload();
+ }
+ 
+-/** The "Suspending…" toast stays up to this long (the save takes about a second; the Resume card replaces it). */
+-const SUSPEND_TOAST_MS = 20000;
++/** The "Suspending…" toast stays up to this long, as long as the save may take (boot.ts, SUSPEND_COMMIT_MS); the Resume card replaces it. */
++const SUSPEND_TOAST_MS = 660_000;
+ 
+ const padLayout = (v: string | null): PadLayout => (v === "keys" ? v : "gamepad");
+ const themePref = (v: string | null): UiState["theme"] => (v === "dark" || v === "light" ? v : "auto");
 @@ -106,8 +106,7 @@ function hintFor(msg: string): string {
  		return "A page script failed to load or parse: check the network and the server log. A browser too old for the syntax fails the same way; Chrome/Edge 137+ or Safari 27+ is required anyway.";
  	const smp = (KW.config?.cpus ?? 1) > 1;

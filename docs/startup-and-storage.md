@@ -6,7 +6,7 @@ This page answers: why the workshop is ready half a minute after the download al
 
 - **The Linux arrives suspended.** We start the workshop once, let both agents answer, and save the running Linux with its memory. Your browser resumes it where we stopped.
 - **Your home folder is kept in the browser,** apart from that Linux: chats, files, your own Santa model. Each visit starts from the same suspended Linux and gets them back.
-- **Sleep keeps everything,** also open programs and what you installed. Choose it in the menu before you close the tab.
+- **Sleep keeps everything,** also open programs and what you installed. Choose it in the menu before you close the tab. It writes about 2 GB, so on a slow disk it takes a few minutes. Close the tab when the page shows **Suspended**.
 - **Reset deletes your data** and starts like a first visit. The download stays.
 - **Nothing is stored outside your browser.**
 
@@ -14,13 +14,14 @@ This page answers: why the workshop is ready half a minute after the download al
 
 The first start of OpenClaw takes minutes on the emulated CPU. The download therefore holds a
 suspended Linux: the build starts the workshop, asks Elf and Grinch some questions twice, Santa's show
-included, which also makes Grinch's container, empties both chats and suspends everything with unkernel's own Suspend. The build stops at a wrong answer. On your
+included, which also makes Grinch's container, empties both chats and suspends everything with unkernel's own Suspend. The build stops at a wrong answer,
+or when Linux reports a failure. On your
 first visit the page puts the disk of that Linux into the browser's storage, and unkernel resumes
 it from the server's file.
 
 The saved memory and the disk belong together. Once the Linux runs, it writes to its disk, and the saved memory no
 longer fits. So each visit begins with a fresh copy of both, unless you used **Sleep**. Saving everything all the time would stop the
-Linux for 9 seconds and write 1.7 GB each time. Three things are therefore kept apart:
+Linux for 9 seconds, longer on a slow disk, and write about 2 GB each time. Three things are therefore kept apart:
 
 | | What it is | How long it lasts |
 |---|---|---|
